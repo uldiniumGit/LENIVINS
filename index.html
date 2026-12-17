@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111f">
+  <meta name="description" content="Интерактивный отчёт NovaSkill: оценка потока лидов и потребности в собственном отделе продаж.">
+  <title>NovaSkill — отдел продаж: своё или аутсорс</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #08111f;
+      --card: #101d30;
+      --ink: #f3f7ff;
+      --muted: #9eacc2;
+      --line: #293950;
+      --green: #55c5ff;
+      --green-dark: #4da9ff;
+      --blue: #8ddcff;
+      --orange: #a9a8ff;
+      --red: #ff8397;
+      --serif: "Manrope", Arial, sans-serif;
+      --sans: "Manrope", Arial, sans-serif;
+      --mono: "DM Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: radial-gradient(ellipse at 72% 0%, rgba(31,87,151,.18), transparent 38%), var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+    .shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .wordmark { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; letter-spacing: -.04em; }
+    .mark { display: grid; width: 32px; height: 32px; place-items: center; background: linear-gradient(135deg, #7de0ff, #5794ff); color: #071321; border-radius: 10px; font-size: 16px; }
+    .topmeta { color: var(--muted); font: 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, .7fr); align-items: end; gap: 48px; padding: 76px 0 56px; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; color: var(--muted); font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .eyebrow::before { width: 24px; height: 2px; background: var(--green); content: ""; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 840px; margin-bottom: 24px; font-family: var(--serif); font-size: clamp(54px, 8.6vw, 110px); font-weight: 800; letter-spacing: -.075em; line-height: .92; }
+    h1 em { color: #69ceff; font-style: normal; }
+    .hero-copy { max-width: 650px; margin: 0; color: #bbc8dc; font-size: 19px; }
+    .hero-note { padding: 26px; border: 1px solid #355274; border-radius: 16px; background: linear-gradient(145deg, rgba(30,56,89,.9), rgba(15,28,47,.92)); box-shadow: 0 22px 70px rgba(0,0,0,.18); }
+    .hero-note strong { display: block; margin-bottom: 9px; font-size: 17px; }
+    .hero-note p { margin-bottom: 0; color: #bfcee1; font-size: 15px; }
+    .hero-note .signal { display: flex; align-items: center; gap: 9px; margin-top: 18px; color: #8bddff; font: 11px var(--mono); text-transform: uppercase; }
+    .signal i { width: 8px; height: 8px; border-radius: 50%; background: #5dcaff; box-shadow: 0 0 0 5px rgba(93,202,255,.14); }
+    .section { padding: 42px 0 64px; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 26px; }
+    .section-title { margin: 0; font-family: var(--serif); font-size: clamp(34px, 4.6vw, 56px); font-weight: 800; letter-spacing: -.06em; line-height: 1; }
+    .section-kicker { display: block; margin-bottom: 10px; color: #82a0c4; font: 11px var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    .small-note { max-width: 390px; margin: 0; color: #aebbd0; font-size: 14px; }
+    .rule { border: 0; border-top: 1px solid var(--line); }
+    .overview { display: grid; grid-template-columns: 1.3fr .7fr; gap: 18px; }
+    .panel { border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, #111f33, #0e1a2a); box-shadow: 0 16px 45px rgba(0,0,0,.12); }
+    .chart-panel { padding: 28px 30px 22px; }
+    .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .panel-label { margin: 0; font-size: 16px; font-weight: 800; }
+    .segmented { display: inline-flex; padding: 4px; border: 1px solid #344861; border-radius: 9px; background: #0a1524; }
+    .segmented button { min-height: 40px; padding: 7px 14px; border: 0; border-radius: 6px; background: transparent; color: #aab9ce; cursor: pointer; font-size: 13px; font-weight: 700; transition: background .18s, color .18s; }
+    .segmented button[aria-pressed="true"] { background: #75d5ff; color: #071321; }
+    .chart-legend { display: flex; gap: 20px; margin: 24px 0 8px; color: #c3cfe0; font-size: 13px; }
+    .legend-key { display: inline-flex; align-items: center; gap: 7px; }
+    .legend-key i { width: 10px; height: 10px; border-radius: 50%; background: #57a8ff; }
+    .legend-key.hot i { background: var(--orange); }
+    .chart { display: flex; align-items: stretch; justify-content: space-around; height: 230px; padding: 18px 14px 0; border-bottom: 1px solid var(--line); background-image: linear-gradient(to bottom, transparent 32.9%, #24364c 33%, transparent 33.4%, transparent 65.9%, #24364c 66%, transparent 66.4%); }
+    .month-col { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: end; min-width: 50px; }
+    .bars { display: flex; align-items: end; gap: 9px; width: 100%; height: 185px; justify-content: center; }
+    .bar { position: relative; width: min(42px, 25%); min-height: 5px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #55c5ff, #377dff); transition: height .4s cubic-bezier(.2,.7,.2,1), opacity .2s; }
+    .bar.hot { background: var(--orange); }
+    .bar.is-selected { outline: 2px solid #d6f4ff; outline-offset: 3px; }
+    .bar-value { position: absolute; top: -25px; left: 50%; color: #eaf4ff; font: 12px var(--mono); transform: translateX(-50%); }
+    .month-label { width: 100%; padding: 12px 0 13px; border: 0; background: transparent; color: #aab9ce; cursor: pointer; font-size: 14px; }
+    .month-label[aria-pressed="true"] { color: #7bd7ff; font-weight: 800; }
+    .chart-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; color: #9eacc2; font-size: 12px; }
+    .metric-stack { display: grid; grid-template-rows: 1fr 1fr; gap: 18px; }
+    .metric { display: flex; flex-direction: column; justify-content: space-between; min-height: 170px; padding: 24px 25px; overflow: hidden; }
+    .metric.dark { background: linear-gradient(145deg, #152944, #102035); color: white; }
+    .metric.green { background: linear-gradient(145deg, #176eae, #16487b); }
+    .metric-label { display: flex; justify-content: space-between; gap: 10px; color: #b7c6da; font-size: 13px; }
+    .dark .metric-label { color: #b1c1d5; }
+    .metric-label span:last-child { font: 11px var(--mono); }
+    .metric-value { margin: 13px 0 0; font-family: var(--serif); font-size: clamp(50px, 5.6vw, 68px); font-weight: 800; letter-spacing: -.07em; line-height: 1; }
+    .metric-caption { margin: 9px 0 0; color: #b3c1d5; font-size: 14px; }
+    .dark .metric-caption { color: #b1c1d5; }
+    .green .metric-caption { color: #d0efff; }
+    .peak-strip { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 18px; border: 1px solid var(--line); border-radius: 14px; background: rgba(16,29,48,.78); }
+    .peak-item { padding: 20px 23px; }
+    .peak-item + .peak-item { border-left: 1px solid var(--line); }
+    .peak-value { display: block; font-family: var(--serif); font-size: 38px; font-weight: 800; letter-spacing: -.06em; line-height: 1.1; }
+    .peak-label { display: block; margin-top: 8px; color: #b4c2d6; font-size: 13px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .content-panel { padding: 28px 30px; }
+    .content-panel h3 { margin: 0; font-size: 19px; }
+    .content-panel .sub { margin: 5px 0 22px; color: #aebbd0; font-size: 14px; }
+    .funnel-switch { margin-bottom: 19px; }
+    .funnel-row { display: grid; grid-template-columns: minmax(150px, .9fr) 1.5fr 48px; align-items: center; gap: 15px; margin: 20px 0; font-size: 14px; }
+    .funnel-name { color: #d0d9e8; }
+    .track { height: 24px; overflow: hidden; border-radius: 6px; background: #1b2c42; }
+    .track span { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #418dff, #6ad5ff); transition: width .35s ease; }
+    .funnel-row:nth-of-type(3) .track span { background: linear-gradient(90deg, #596ef5, #7aa7ff); }
+    .funnel-row:nth-of-type(4) .track span { background: linear-gradient(90deg, #4fbfff, #9de7ff); }
+    .funnel-value { font: 14px var(--mono); text-align: right; }
+    .funnel-base { margin: 24px 0 0; padding-top: 15px; border-top: 1px solid var(--line); color: #9eacc2; font-size: 12px; }
+    .response-number { margin: 12px 0 19px; font-family: var(--serif); font-size: clamp(52px, 5.8vw, 72px); font-weight: 800; letter-spacing: -.07em; line-height: 1; }
+    .response-number span { color: var(--red); }
+    .response-copy { max-width: 410px; margin-bottom: 22px; color: #bdc9dc; font-size: 15px; }
+    .response-line { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-top: 17px; font-size: 13px; }
+    .response-line strong { font: 14px var(--mono); }
+    .mini-track { grid-column: 1 / -1; height: 8px; border-radius: 8px; background: #1b2c42; }
+    .mini-track i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #6979ff, #aeacff); }
+    .mini-track.green i { background: linear-gradient(90deg, #3f9dff, #68d5ff); }
+    .benchmark { margin-top: 19px; padding: 15px 17px; border-left: 3px solid #a6a5ff; border-radius: 0 8px 8px 0; background: #192844; color: #c5d3e9; font-size: 13px; }
+    .load-panel { padding: 32px; }
+    .load-grid { display: grid; grid-template-columns: minmax(220px, .85fr) 1fr; gap: 34px; align-items: center; }
+    .range-wrap { padding: 8px 0 0; }
+    .range-meta { display: flex; justify-content: space-between; color: #aebbd0; font: 11px var(--mono); }
+    input[type="range"] { width: 100%; margin: 22px 0 10px; accent-color: #59caff; cursor: pointer; }
+    .range-output { display: flex; align-items: baseline; gap: 10px; margin: 0; font-family: var(--serif); font-size: 60px; font-weight: 800; letter-spacing: -.07em; line-height: 1; }
+    .range-output small { color: #aebbd0; font: 14px var(--sans); letter-spacing: 0; }
+    .load-results { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid var(--line); border-radius: 4px; }
+    .load-result { padding: 19px 16px; }
+    .load-result + .load-result { border-left: 1px solid var(--line); }
+    .load-result strong { display: block; font-family: var(--serif); font-size: 39px; font-weight: 800; letter-spacing: -.06em; line-height: 1; }
+    .load-result span { display: block; margin-top: 10px; color: #aebbd0; font-size: 12px; line-height: 1.45; }
+    .status-line { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 14px; font-weight: 800; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 5px rgba(255,131,151,.12); }
+    .status-line.balanced .status-dot { background: #ffd36a; box-shadow: 0 0 0 5px rgba(255,211,106,.12); }
+    .status-line.reserve .status-dot { background: #62d8ff; box-shadow: 0 0 0 5px rgba(98,216,255,.12); }
+    .calc-note { margin: 18px 0 0; color: #aebbd0; font-size: 12px; }
+    .staff-row { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; margin-top: 18px; }
+    .staff-card { padding: 25px 27px; }
+    .staff-card h3 { margin: 0 0 7px; font-size: 17px; }
+    .staff-card p { margin: 0; color: #afbdd1; font-size: 13px; }
+    .staff-number { margin-top: 15px; font-family: var(--serif); font-size: 44px; font-weight: 800; letter-spacing: -.06em; }
+    .staff-number small { color: #afbdd1; font: 13px var(--sans); letter-spacing: 0; }
+    .staff-bars { display: flex; align-items: end; gap: 7px; height: 49px; margin-top: 7px; }
+    .staff-bars i { width: 18px; border-radius: 5px 5px 0 0; background: #324762; }
+    .staff-bars i.on { background: linear-gradient(180deg, #70d8ff, #397fff); }
+    .staff-card.note { display: flex; flex-direction: column; justify-content: center; border-style: dashed; background: transparent; }
+    .staff-card.note strong { display: block; margin-bottom: 7px; font-size: 16px; }
+    .recommendation { display: grid; grid-template-columns: 1fr auto; gap: 25px; align-items: center; padding: 38px 40px; background: radial-gradient(ellipse at 100% 0%, rgba(53,127,219,.28), transparent 48%), linear-gradient(135deg, #142944, #101d30); color: white; }
+    .recommendation .section-kicker { color: #a5bbd8; }
+    .recommendation h2 { max-width: 740px; margin: 0; font-family: var(--serif); font-size: clamp(35px, 4.5vw, 56px); font-weight: 800; letter-spacing: -.065em; line-height: 1.03; }
+    .recommendation h2 em { color: #6ed3ff; font-style: normal; }
+    .recommendation p { max-width: 740px; margin: 17px 0 0; color: #c0cee1; font-size: 15px; }
+    .primary-button { min-height: 52px; padding: 0 22px; border: 0; border-radius: 8px; background: linear-gradient(135deg, #83e4ff, #62aaff); color: #071321; cursor: pointer; font-size: 14px; font-weight: 800; transition: transform .18s, filter .18s; }
+    .primary-button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .decision-detail { display: none; grid-column: 1 / -1; margin-top: 7px; padding-top: 24px; border-top: 1px solid #35506f; color: #d9e5f4; font-size: 14px; }
+    .decision-detail.open { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .decision-detail article { padding-right: 10px; }
+    .decision-detail b { display: block; margin-bottom: 8px; color: #77d8ff; font-size: 13px; }
+    .source-line { display: flex; justify-content: space-between; gap: 12px; padding: 20px 0 30px; color: #8698b1; font: 11px var(--mono); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); border: 0; }
+    @media (max-width: 800px) {
+      .shell { width: min(100% - 34px, 650px); }
+      .hero { grid-template-columns: 1fr; gap: 24px; padding: 48px 0 30px; }
+      .hero-note { max-width: none; }
+      .overview { grid-template-columns: 1fr; }
+      .metric-stack { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .load-grid { grid-template-columns: 1fr; gap: 24px; }
+      .section { padding: 27px 0 38px; }
+    }
+    @media (max-width: 520px) {
+      body { font-size: 15px; }
+      .shell { width: calc(100% - 28px); }
+      .topbar { padding: 17px 0; }
+      .topmeta { font-size: 9px; }
+      .hero { padding: 47px 0 34px; }
+      h1 { font-size: clamp(52px, 15vw, 70px); }
+      .hero-copy { font-size: 16px; }
+      .section-head { display: block; }
+      .section-head .small-note { margin-top: 12px; font-size: 13px; }
+      .section { padding: 35px 0 45px; }
+      .section-title { font-size: clamp(34px, 9vw, 44px); }
+      .chart-panel { padding: 21px 15px 16px; }
+      .panel-top { align-items: start; flex-direction: column; }
+      .segmented { width: 100%; }
+      .segmented button { flex: 1; padding-inline: 5px; font-size: 12px; }
+      .chart { height: 190px; padding-inline: 3px; }
+      .bars { height: 151px; gap: 6px; }
+      .bar { width: 25px; }
+      .chart-foot { font-size: 10px; }
+      .metric-stack { gap: 9px; }
+      .metric { min-height: 143px; padding: 16px 13px; }
+      .metric-value { font-size: 44px; }
+      .metric-label { font-size: 11px; }
+      .metric-label span:last-child { font-size: 9px; }
+      .metric-caption { font-size: 11px; }
+      .peak-strip { grid-template-columns: 1fr; }
+      .peak-item { display: flex; justify-content: space-between; align-items: baseline; gap: 15px; padding: 13px 16px; }
+      .peak-item + .peak-item { border-top: 1px solid var(--line); border-left: 0; }
+      .peak-label { margin-top: 0; text-align: right; }
+      .peak-value { font-size: 29px; }
+      .peak-label { font-size: 11px; }
+      .content-panel { padding: 23px 17px; }
+      .funnel-row { grid-template-columns: minmax(106px, .9fr) 1fr 35px; gap: 8px; font-size: 11px; }
+      .track { height: 19px; }
+      .response-number { font-size: 54px; }
+      .response-copy { font-size: 14px; }
+      .response-line { font-size: 12px; }
+      .benchmark { font-size: 12px; }
+      .load-panel { padding: 23px 17px; }
+      .load-results { grid-template-columns: 1fr; }
+      .load-result { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 13px; }
+      .load-result + .load-result { border-top: 1px solid var(--line); border-left: 0; }
+      .load-result strong { font-size: 32px; }
+      .load-result span { margin-top: 0; font-size: 11px; text-align: right; }
+      .range-meta { font-size: 9px; }
+      .range-output { font-size: 52px; }
+      .calc-note { font-size: 11px; }
+      .staff-row { grid-template-columns: 1fr; }
+      .staff-card { padding: 22px 19px; }
+      .staff-card p { font-size: 12px; }
+      .staff-number { font-size: 38px; }
+      .staff-number small { font-size: 11px; }
+      .recommendation { grid-template-columns: 1fr; padding: 27px 20px; }
+      .recommendation h2 { font-size: 38px; }
+      .recommendation p { font-size: 14px; }
+      .recommendation .primary-button { justify-self: start; }
+      .decision-detail.open { grid-template-columns: 1fr; gap: 16px; }
+      .source-line { flex-direction: column; gap: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <div class="wordmark"><span class="mark">N</span> NOVASKILL <span style="color:#99a49b;font-weight:500">/ INSIGHTS</span></div>
+    <div class="topmeta">Коммерческий разбор · 2026</div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Решение для коммерческого директора · 01</p>
+        <h1 id="page-title">Продажи<br>своими силами<em>?</em></h1>
+        <p class="hero-copy">Поток растёт, но большая часть заявок ждёт ответа часами. Разбираем, что даст собственная команда и сколько людей нужно для стабильной обработки.</p>
+      </div>
+      <aside class="hero-note">
+        <strong>Короткий ответ</strong>
+        <p>Переходить поэтапно. Собственная команда даст контроль над скоростью и вечерними сменами, но начинать стоит с пилота, а не с масштабного найма.</p>
+        <div class="signal"><i></i> Пилот 7 менеджеров в смене</div>
+      </aside>
+    </section>
+
+    <section class="section" aria-labelledby="flow-title">
+      <div class="section-head">
+        <div><span class="section-kicker">01 / Входящий поток</span><h2 class="section-title" id="flow-title">Спрос ускоряется</h2></div>
+        <p class="small-note">Средний день вне запуска. Выберите месяц, чтобы обновить показатели и выделить период на графике.</p>
+      </div>
+      <div class="overview">
+        <div class="panel chart-panel">
+          <div class="panel-top">
+            <p class="panel-label">Новые контакты и горячие заявки / день</p>
+            <div class="segmented" role="group" aria-label="Выбрать период">
+              <button type="button" data-month="0" aria-pressed="false">Июн</button>
+              <button type="button" data-month="1" aria-pressed="false">Июл</button>
+              <button type="button" data-month="2" aria-pressed="true">Авг</button>
+            </div>
+          </div>
+          <div class="chart-legend"><span class="legend-key"><i></i>Тёплые</span><span class="legend-key hot"><i></i>Горячие</span></div>
+          <div class="chart" role="img" aria-label="График динамики контактов и горячих заявок по месяцам">
+            <div class="month-col"><div class="bars"><div class="bar" data-kind="warm" data-index="0" style="height:52.3%"><span class="bar-value">92</span></div><div class="bar hot" data-kind="hot" data-index="0" style="height:5.1%"><span class="bar-value">9</span></div></div><button class="month-label" type="button" data-month="0" aria-pressed="false">Июнь</button></div>
+            <div class="month-col"><div class="bars"><div class="bar" data-kind="warm" data-index="1" style="height:72.2%"><span class="bar-value">127</span></div><div class="bar hot" data-kind="hot" data-index="1" style="height:8.0%"><span class="bar-value">14</span></div></div><button class="month-label" type="button" data-month="1" aria-pressed="false">Июль</button></div>
+            <div class="month-col"><div class="bars"><div class="bar is-selected" data-kind="warm" data-index="2" style="height:100%"><span class="bar-value">176</span></div><div class="bar hot is-selected" data-kind="hot" data-index="2" style="height:10.2%"><span class="bar-value">18</span></div></div><button class="month-label" type="button" data-month="2" aria-pressed="true">Август</button></div>
+          </div>
+          <div class="chart-foot"><span>Источник: условная CRM</span><span>Рост тёплых за 3 мес. <strong style="color:var(--ink)">+91 %</strong></span></div>
+        </div>
+        <div class="metric-stack" aria-live="polite">
+          <article class="panel metric dark">
+            <div class="metric-label"><span>Тёплые контакты / день</span><span id="current-month">АВГ 2026</span></div>
+            <div><p class="metric-value" id="warm-value">176</p><p class="metric-caption">входящих лидов в среднем</p></div>
+          </article>
+          <article class="panel metric green">
+            <div class="metric-label"><span>Горячие заявки / день</span><span>ВЫБРАННЫЙ ПЕРИОД</span></div>
+            <div><p class="metric-value" id="hot-value">18</p><p class="metric-caption" id="hot-ratio">1 горячая на 9,8 контакта</p></div>
+          </article>
+        </div>
+      </div>
+      <div class="peak-strip" aria-label="Показатели во время запуска">
+        <div class="peak-item"><span class="peak-value">420</span><span class="peak-label">контактов в день запуска, в среднем</span></div>
+        <div class="peak-item"><span class="peak-value">690</span><span class="peak-label">максимальный пик контактов за день</span></div>
+        <div class="peak-item"><span class="peak-value">86</span><span class="peak-label">горячих заявок в пиковый день</span></div>
+      </div>
+    </section>
+
+    <hr class="rule">
+
+    <section class="section" aria-labelledby="conversion-title">
+      <div class="section-head">
+        <div><span class="section-kicker">02 / Качество обработки</span><h2 class="section-title" id="conversion-title">Скорость теряет ценность лида</h2></div>
+        <p class="small-note">Большинство контактов приходит вечером, когда особенно важно быстро подключить человека.</p>
+      </div>
+      <div class="two-col">
+        <article class="panel content-panel">
+          <div class="panel-top">
+            <div><h3>Воронка продаж</h3><p class="sub">Доля от входящих обращений до оплаты</p></div>
+            <div class="segmented funnel-switch" role="group" aria-label="Выбрать тип воронки">
+              <button type="button" data-funnel="warm" aria-pressed="true">Тёплые</button>
+              <button type="button" data-funnel="hot" aria-pressed="false">Горячие</button>
+            </div>
+          </div>
+          <div id="funnel-chart" aria-live="polite">
+            <div class="funnel-row"><span class="funnel-name">Начали диалог</span><div class="track"><span style="width:64%"></span></div><span class="funnel-value">64%</span></div>
+            <div class="funnel-row"><span class="funnel-name">Заказ / предоплата</span><div class="track"><span style="width:18%"></span></div><span class="funnel-value">18%</span></div>
+            <div class="funnel-row"><span class="funnel-name">Оплатили за 14 дней</span><div class="track"><span style="width:7%"></span></div><span class="funnel-value">7%</span></div>
+          </div>
+          <p class="funnel-base" id="funnel-base">Из 100 тёплых контактов · данные условной CRM</p>
+        </article>
+        <article class="panel content-panel">
+          <div class="panel-top"><div><h3>Первое касание</h3><p class="sub">Сейчас: аутсорсинговая команда</p></div><span class="topmeta">SLA / ФАКТ</span></div>
+          <p class="response-number">8 ч <span>40</span> мин</p>
+          <p class="response-copy">Медиана ожидания до первого ответа. При этом на 65 % входящих сначала реагирует только автоматика.</p>
+          <div class="response-line"><span>Ответ за 15 минут</span><strong>6 %</strong><div class="mini-track"><i style="width:6%"></i></div></div>
+          <div class="response-line"><span>Ответ за 3 рабочих часа</span><strong>34 %</strong><div class="mini-track green"><i style="width:34%"></i></div></div>
+          <div class="benchmark">64 % обращений приходят с 18:30 до 22:30. Внешний SLA не совпадает с самым важным окном спроса.</div>
+        </article>
+      </div>
+    </section>
+
+    <hr class="rule">
+
+    <section class="section" aria-labelledby="team-title">
+      <div class="section-head">
+        <div><span class="section-kicker">03 / Мощность команды</span><h2 class="section-title" id="team-title">Считаем людей, не ставки</h2></div>
+        <p class="small-note">Сценарий меняет полезную мощность команды относительно текущей расчётной нагрузки.</p>
+      </div>
+      <div class="panel load-panel">
+        <div class="load-grid">
+          <div class="range-wrap">
+            <div class="range-meta"><span>СЦЕНАРИЙ СМЕНЫ</span><span>МЕНЕДЖЕРОВ В СМЕНЕ</span></div>
+            <label class="sr-only" for="manager-range">Количество менеджеров в смене</label>
+            <input id="manager-range" type="range" min="4" max="12" step="1" value="7">
+            <p class="range-output"><span id="manager-count">7</span><small>человек</small></p>
+            <div class="status-line" id="capacity-status"><i class="status-dot"></i><span id="status-text">Дефицит мощности</span></div>
+          </div>
+          <div>
+            <div class="load-results" aria-live="polite">
+              <div class="load-result"><strong id="hours-result">56 ч</strong><span>полезной работы<br>за смену всей команды</span></div>
+              <div class="load-result"><strong id="per-person-result">6 ч</strong><span>нагрузки в день<br>на одного менеджера</span></div>
+              <div class="load-result"><strong id="capacity-result">117 %</strong><span>покрытие текущей<br>потребности 48 ч/день</span></div>
+            </div>
+            <p class="calc-note">Ориентир — 48 полезных часов работы в день. Один менеджер даёт около 7 полезных часов за смену.</p>
+          </div>
+        </div>
+      </div>
+      <div class="staff-row">
+        <article class="panel staff-card">
+          <h3>Плановый штат для 48 часов в день</h3>
+          <p>Круглосуточное покрытие без выходных, при 7 полезных часах за смену</p>
+          <div class="staff-number">7 <small>человек одновременно · 48 / 7 ≈ 6,9 → округление вверх</small></div>
+          <div class="staff-bars" aria-hidden="true"><i class="on" style="height:34px"></i><i class="on" style="height:41px"></i><i class="on" style="height:29px"></i><i class="on" style="height:45px"></i><i class="on" style="height:37px"></i><i class="on" style="height:30px"></i><i class="on" style="height:43px"></i></div>
+        </article>
+        <article class="panel staff-card note">
+          <strong>Штатная численность зависит от графика</strong>
+          <p>Расчётная потребность — около 7 менеджеров одновременно. Для круглосуточного покрытия это 49 полезных часов в день. При смене сотрудника 6 дней в неделю потребуется 9 человек в штате; при 5/2 — 10. Резерв на отпуска, болезни и пики нужно добавить по фактическому графику.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0" aria-labelledby="decision-title">
+      <div class="panel recommendation">
+        <div>
+          <span class="section-kicker">04 / Управленческое решение</span>
+          <h2 id="decision-title">Свою команду строить.<br><em>Начать с управляемого пилота.</em></h2>
+          <p>Поток вырос на 91 % за три месяца. Узкое место — не только количество людей, но и скорость ответа в вечерний пик. Выделенная смена позволит проверить эффект до полного перехода с аутсорса.</p>
+        </div>
+        <button class="primary-button" id="recommendation-button" type="button" aria-expanded="false" aria-controls="decision-detail">Показать рекомендацию</button>
+        <div class="decision-detail" id="decision-detail">
+          <article><b>01 / Запустить пилот</b>7 менеджеров одновременно закрывают расчётную среднесуточную потребность. На старте оставить подрядчика как резерв для пиковых дней.</article>
+          <article><b>02 / Зафиксировать SLA</b>Покрыть окно 18:30–22:30; отдельно измерять долю ответов за 15 минут и за 3 часа.</article>
+          <article><b>03 / Решить по результатам</b>После 4–6 недель сравнить скорость первого касания, конверсию в оплату и стоимость обработки с аутсорсом.</article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell source-line"><span>Источник: данные тестового задания · июнь–август 2026</span><span>Дашборд / NOVASKILL</span></footer>
+
+  <script>
+    const periods = [
+      { name: "ИЮН 2026", warm: 92, hot: 9 },
+      { name: "ИЮЛ 2026", warm: 127, hot: 14 },
+      { name: "АВГ 2026", warm: 176, hot: 18 }
+    ];
+    const funnels = {
+      warm: { values: [64, 18, 7], base: "Из 100 тёплых контактов · данные условной CRM" },
+      hot: { values: [82, 61, 43], base: "Из 100 горячих заявок · данные условной CRM" }
+    };
+    const monthButtons = [...document.querySelectorAll("[data-month]")];
+    const formatRatio = (warm, hot) => (warm / hot).toFixed(1).replace(".", ",");
+
+    function selectMonth(index) {
+      const item = periods[index];
+      monthButtons.forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.month) === index)));
+      document.querySelector("#current-month").textContent = item.name;
+      document.querySelector("#warm-value").textContent = item.warm;
+      document.querySelector("#hot-value").textContent = item.hot;
+      document.querySelector("#hot-ratio").textContent = `1 горячая на ${formatRatio(item.warm, item.hot)} контакта`;
+      document.querySelectorAll(".bar").forEach(bar => {
+        const barIndex = Number(bar.dataset.index);
+        const value = periods[barIndex][bar.dataset.kind];
+        const max = 176;
+        bar.querySelector(".bar-value").textContent = value;
+        bar.style.height = `${Math.max(5, (value / max) * 100)}%`;
+        bar.classList.toggle("is-selected", barIndex === index);
+      });
+    }
+
+    document.querySelectorAll("[data-month]").forEach(button => button.addEventListener("click", () => selectMonth(Number(button.dataset.month))));
+
+    document.querySelectorAll("[data-funnel]").forEach(button => button.addEventListener("click", () => {
+      const kind = button.dataset.funnel;
+      document.querySelectorAll("[data-funnel]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      document.querySelectorAll("#funnel-chart .funnel-row").forEach((row, index) => {
+        const value = funnels[kind].values[index];
+        row.querySelector(".track span").style.width = `${value}%`;
+        row.querySelector(".funnel-value").textContent = `${value}%`;
+      });
+      document.querySelector("#funnel-base").textContent = funnels[kind].base;
+    }));
+
+    const managerRange = document.querySelector("#manager-range");
+    function updateCapacity() {
+      const managers = Number(managerRange.value);
+      const hours = managers * 7;
+      const coverage = Math.round(hours / 48 * 100);
+      const status = document.querySelector("#capacity-status");
+      document.querySelector("#manager-count").textContent = managers;
+      document.querySelector("#hours-result").textContent = `${hours} ч`;
+      document.querySelector("#per-person-result").textContent = `${(48 / managers).toFixed(1).replace(".", ",")} ч`;
+      document.querySelector("#capacity-result").textContent = `${coverage} %`;
+      const label = coverage < 100 ? "Дефицит мощности" : coverage <= 115 ? "Баланс мощности" : "Резерв мощности";
+      status.className = `status-line${coverage >= 100 && coverage <= 115 ? " balanced" : coverage > 115 ? " reserve" : ""}`;
+      document.querySelector("#status-text").textContent = label;
+    }
+    managerRange.addEventListener("input", updateCapacity);
+
+    document.querySelector("#recommendation-button").addEventListener("click", event => {
+      const detail = document.querySelector("#decision-detail");
+      const isOpen = detail.classList.toggle("open");
+      event.currentTarget.setAttribute("aria-expanded", String(isOpen));
+      event.currentTarget.textContent = isOpen ? "Скрыть рекомендацию" : "Показать рекомендацию";
+    });
+
+    selectMonth(2);
+    updateCapacity();
+  </script>
+</body>
+</html>
